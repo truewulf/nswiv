@@ -1,6 +1,6 @@
 #!/bin/sh -ue
 
-# view filetypes unsupported by stb with swiv
+# view filetypes unsupported by stb with nswiv
 # needs imagemagick
 
 tmp=$(mktemp).png
@@ -8,10 +8,10 @@ ext=$(printf %s "${1##*.}" | tr A-Z a-z)
 
 case $ext in
 	jpg|jpeg|png|bmp|tga|psd|gif|pic|pnm|ppm|pgm)
-		swiv "$1"
+		nswiv "$1"
 		;;
 	*)
 		magick "$1" "$tmp"
-		swiv "$tmp"
+		nswiv "$tmp"
 		;;
 esac

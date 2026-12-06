@@ -1,7 +1,0 @@
-swiv
-
-swiv is a simple wayland image viewer. you will need a wayland implementation, the neuwld or wld libaries, and pixman.
-
-it builds with make.
-
-usage: swiv /path/to/image.jpg/png
