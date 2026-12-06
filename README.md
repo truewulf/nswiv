@@ -1,6 +1,6 @@
 <h1 align="center">nswiv</h1>
 
-<p align="center"><img src="assets/nswiv.png" alt="nswiv"></p>
+<p align="center"><img src="https://git.sr.ht/~truwlf/nswiv/blob/main/assets/nswiv.png" alt="nswiv"></p>
 
 neo simple wayland image viewer. a fork of [swiv](https://git.sr.ht/~shrub900/swiv) with ideas borrowed from
 [nsxiv](https://codeberg.org/nsxiv/nsxiv): keyboard and mouse input, image navigation, zoom and pan,
