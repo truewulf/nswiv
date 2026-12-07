@@ -42,7 +42,10 @@ static pixman_image_t *glyph_image(const FT_Bitmap *bm)
 	uint8_t *dst;
 	int stride;
 
-	if (bm->pixel_mode != FT_PIXEL_MODE_GRAY || bm->width == 0 || bm->rows == 0)
+	if (bm->pixel_mode != FT_PIXEL_MODE_GRAY &&
+	    bm->pixel_mode != FT_PIXEL_MODE_MONO)
+		return NULL;
+	if (bm->width == 0 || bm->rows == 0)
 		return NULL;
 	img = pixman_image_create_bits(PIXMAN_a8, (int)bm->width, (int)bm->rows,
 	                               NULL, 0);
@@ -52,11 +55,17 @@ static pixman_image_t *glyph_image(const FT_Bitmap *bm)
 	stride = pixman_image_get_stride(img);
 	for (unsigned int y = 0; y < bm->rows; y++) {
 		const uint8_t *row = bm->buffer + (size_t)y * bm->pitch;
+		uint8_t *out = dst + (size_t)y * stride;
 
 		if (bm->pitch < 0)
 			row = bm->buffer + (size_t)(bm->rows - 1 - y) *
 			                  (size_t)-bm->pitch;
-		memcpy(dst + (size_t)y * stride, row, bm->width);
+		if (bm->pixel_mode == FT_PIXEL_MODE_MONO) {
+			for (unsigned int x = 0; x < bm->width; x++)
+				out[x] = (row[x >> 3] & (0x80 >> (x & 7))) ? 0xff : 0;
+		} else {
+			memcpy(out, row, bm->width);
+		}
 	}
 	return img;
 }
@@ -131,6 +140,7 @@ bool text_init(const char *family, int pixel_size)
 	if (!pat)
 		return false;
 	FcPatternAddString(pat, FC_FAMILY, (const FcChar8 *)family);
+	FcPatternAddBool(pat, FC_SCALABLE, FcTrue);
 	FcConfigSubstitute(NULL, pat, FcMatchPattern);
 	FcDefaultSubstitute(pat);
 	match = FcFontMatch(NULL, pat, &result);
@@ -156,13 +166,31 @@ void text_resize(int pixel_size)
 		return;
 	if (pixel_size < 4)
 		pixel_size = 4;
-	FT_Set_Pixel_Sizes(face, 0, (FT_UInt)pixel_size);
+	if (FT_Set_Pixel_Sizes(face, 0, (FT_UInt)pixel_size) != 0 &&
+	    face->num_fixed_sizes > 0) {
+		int best = 0;
+
+		for (int i = 1; i < face->num_fixed_sizes; i++) {
+			int d = face->available_sizes[i].height - pixel_size;
+			int bd = face->available_sizes[best].height - pixel_size;
+
+			if (d < 0)
+				d = -d;
+			if (bd < 0)
+				bd = -bd;
+			if (d < bd)
+				best = i;
+		}
+		FT_Select_Size(face, best);
+	}
 	px_size = pixel_size;
 	glyphs_clear();
 	f_height = (int)((face->size->metrics.height + 63) >> 6);
 	f_ascent = (int)((face->size->metrics.ascender + 63) >> 6);
-	if (f_height < 1)
-		f_height = 1;
+	if (f_height < 1) {
+		f_height = pixel_size + 2;
+		f_ascent = pixel_size - 2;
+	}
 }
 
 void text_cleanup(void)

@@ -47,17 +47,17 @@ BINDIR ?= ${PREFIX}/bin
 all: nswiv
 
 ${PROTO_DIR}/xdg-shell-client-protocol.h: ${PROTO_XDG}
-	${WAYLAND_SCANNER} client-header $< $@
+	${WAYLAND_SCANNER} client-header ${PROTO_XDG} $@
 ${PROTO_DIR}/xdg-shell-protocol.c: ${PROTO_XDG}
-	${WAYLAND_SCANNER} public-code $< $@
+	${WAYLAND_SCANNER} public-code ${PROTO_XDG} $@
 ${PROTO_DIR}/viewporter-client-protocol.h: ${PROTO_VIEWPORTER}
-	${WAYLAND_SCANNER} client-header $< $@
+	${WAYLAND_SCANNER} client-header ${PROTO_VIEWPORTER} $@
 ${PROTO_DIR}/viewporter-protocol.c: ${PROTO_VIEWPORTER}
-	${WAYLAND_SCANNER} public-code $< $@
+	${WAYLAND_SCANNER} public-code ${PROTO_VIEWPORTER} $@
 ${PROTO_DIR}/fractional-scale-v1-client-protocol.h: ${PROTO_FRAC}
-	${WAYLAND_SCANNER} client-header $< $@
+	${WAYLAND_SCANNER} client-header ${PROTO_FRAC} $@
 ${PROTO_DIR}/fractional-scale-v1-protocol.c: ${PROTO_FRAC}
-	${WAYLAND_SCANNER} public-code $< $@
+	${WAYLAND_SCANNER} public-code ${PROTO_FRAC} $@
 
 nswiv.o: vendor/conf.h vendor/text.h ${PROTO_DIR}/xdg-shell-client-protocol.h \
 	${PROTO_DIR}/viewporter-client-protocol.h \
@@ -75,5 +75,6 @@ clean:
 	rm -f $(OBJECTS) nswiv ${PROTO_GEN}
 
 install: nswiv
-	install -D -m 755 nswiv ${DESTDIR}${BINDIR}/nswiv
-	install -D -m 755 extra/imgv ${DESTDIR}${BINDIR}/nswiv-unsupported
+	install -d ${DESTDIR}${BINDIR}
+	install -m 755 nswiv ${DESTDIR}${BINDIR}/nswiv
+	install -m 755 extra/imgv ${DESTDIR}${BINDIR}/nswiv-unsupported

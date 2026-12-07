@@ -17,7 +17,12 @@
 
 #include <dirent.h>
 #include <errno.h>
+#ifdef __linux__
 #include <linux/input-event-codes.h>
+#else
+#define BTN_LEFT 0x110
+#define BTN_MIDDLE 0x112
+#endif
 #include <poll.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -596,6 +601,8 @@ static void render(struct app *app)
 		if (chars < len) {
 			if (chars > 3)
 				chars -= 3;
+			while (chars > 0 && ((unsigned char)left[chars] & 0xC0) == 0x80)
+				chars--;
 			snprintf(shown, sizeof shown, "%.*s...", chars, left);
 		} else {
 			snprintf(shown, sizeof shown, "%s", left);
