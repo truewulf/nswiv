@@ -10,7 +10,7 @@ and HiDPI output.
 ## build
 
 it needs a wayland compositor, wld, pixman, xkbcommon, fontconfig and
-freetype. it builds with make; the binary is ./nswiv.
+freetype
 
 ```sh
 git clone https://codeberg.org/truewulf/nswiv
@@ -25,14 +25,14 @@ make install PREFIX=$HOME/.local
 nswiv [-b] [-f] [-S sec] file...
 ```
 
-- `-b` always show the status bar
-- `-f` start in fullscreen
-- `-S sec` start a slideshow with the given interval
-- `-v` version
+- `-b`  always show the status bar
+- `-f`  start in fullscreen
+- `-S sec`  start a slideshow with the given interval
+- `-v`  version
 
 a single file argument loads all images of its directory, sorted by name,
 starting at that file. a directory argument loads its images, sorted by
-name. several arguments are loaded as given.
+name
 
 supported: jpg, jpeg, png, bmp, tga, psd, gif, pic, pnm, ppm, pgm, svg.
 svg is rendered as vector and re-rasterized on zoom.
@@ -54,7 +54,6 @@ keys are bound in the config and work regardless of the keyboard layout
 
 ### mouse
 
-- drag - pan
 - Ctrl+wheel - zoom at pointer
 
 ## config
